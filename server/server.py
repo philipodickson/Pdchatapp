@@ -44,6 +44,13 @@ socketio = SocketIO(
 # { sid: username }
 online_users = {}
 
+@app.route("/")
+def index():
+    return "✅ PdChatApp Server is Running!", 200
+
+@app.route("/health")
+def health():
+    return "OK", 200
 
 @socketio.on("connect")
 def on_connect():
