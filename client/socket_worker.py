@@ -55,7 +55,7 @@ class SocketWorker(QObject):
 
         @sio.on("online_users")
         def on_online_users(users):
-            print(f"👥 Online users received: {users}")
+            print(f"👥 Online users: {users}")
             self.online_users_received.emit(users)
 
         @sio.on("all_users")
@@ -106,9 +106,14 @@ class SocketWorker(QObject):
 
         try:
 
+            from client.config import SERVER_URL
+
+            print(f"🔌 Connecting to {SERVER_URL}")
+
             self.sio.connect(
-                "http://127.0.0.1:5000",
-                wait_timeout=10
+                SERVER_URL,
+                wait_timeout=15,
+                transports=["websocket", "polling"]
             )
 
             self.sio.emit(
