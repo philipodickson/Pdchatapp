@@ -110,18 +110,43 @@ class SocketWorker(QObject):
 
             print(f"🔌 Connecting to {SERVER_URL}")
 
+            # WAKE UP SERVER FIRST
+            import requests
+
+            try:
+                requests.get(SERVER_URL, timeout=10)
+                print("✅ Server is awake!")
+            except Exception:
+                print("⚠️ Could not ping server")
+
+            # NOW CONNECT SOCKET
             self.sio.connect(
                 SERVER_URL,
-                wait_timeout=15,
-                transports=["websocket", "polling"]
+                wait_timeout=30,
+                transports=["polling", "websocket"]
             )
 
-            self.sio.emit(
-                "join",
-                {"username": self.username}
-            )
+            import time
+            time.sleep(1)
+
+            if self.sio.connected:
+
+                print("✅ Socket connected!")
+
+                self.sio.emit(
+                    "join",
+                    {"username": self.username}
+                )
+
+            else:
+
+                self.error_signal.emit(
+                    "Could not connect to server."
+                )
 
         except Exception as e:
+
+            print(f"Connection error: {e}")
 
             self.error_signal.emit(str(e))
 
