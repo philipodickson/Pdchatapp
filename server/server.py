@@ -38,23 +38,24 @@ app.config["SECRET_KEY"] = "realtimechat_secret_key"
 socketio = SocketIO(
     app,
     cors_allowed_origins="*",
-    async_mode="threading"
+    async_mode="eventlet"
 )
 
-# { sid: username }
 online_users = {}
+
 
 @app.route("/")
 def index():
-    return "✅ PdChatApp Server is Running!", 200
+    return "✅ PdChatApp Server Running!", 200
+
 
 @app.route("/health")
 def health():
     return "OK", 200
 
+
 @socketio.on("connect")
 def on_connect():
-
     print(f"✅ Connected: {request.sid}")
 
 
@@ -67,7 +68,6 @@ def on_join(data):
 
     print(f"👤 {username} joined.")
 
-    # SEND CHAT HISTORY
     history = get_recent_messages()
 
     for row in history:
@@ -84,15 +84,10 @@ def on_join(data):
             }
         )
 
-    # BROADCAST ONLINE USERS TO EVERYONE
     current_online = list(set(online_users.values()))
 
-    socketio.emit(
-        "online_users",
-        current_online
-    )
+    socketio.emit("online_users", current_online)
 
-    # SEND ALL USERS FOR AUTOCOMPLETE
     all_users = get_all_usernames()
 
     emit("all_users", all_users)
@@ -250,8 +245,6 @@ def on_private_message(data):
         from_user, to_user, message
     )
 
-    print(f"🔒 {from_user} → {to_user}: {message}")
-
     socketio.emit(
         "private_message",
         {
@@ -323,11 +316,13 @@ def on_delete_private(data):
         )
 
 
+# =========================================
+# INIT DB NA RUN
+# =========================================
+
+init_db()
+
 if __name__ == "__main__":
-
-    init_db()
-
-    import os
 
     port = int(os.environ.get("PORT", 5000))
 
