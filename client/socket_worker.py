@@ -108,30 +108,40 @@ class SocketWorker(QObject):
 
             from client.config import SERVER_URL
 
-            print(f"🔌 Connecting to {SERVER_URL}")
+            print(f"🔌 Waking up server...")
 
-            # WAKE UP SERVER FIRST
+            # WAKE SERVER UP KWANZA
             import requests
+            import time
 
-            try:
-                requests.get(SERVER_URL, timeout=10)
-                print("✅ Server is awake!")
-            except Exception:
-                print("⚠️ Could not ping server")
+            # JARIBU KUAMSHA SERVER
+            for i in range(5):
+                try:
+                    response = requests.get(
+                        SERVER_URL,
+                        timeout=15
+                    )
+                    if response.status_code == 200:
+                        print("✅ Server is awake!")
+                        break
+                except Exception:
+                    print(f"⏳ Waiting for server... ({i+1}/5)")
+                    time.sleep(5)
 
-            # NOW CONNECT SOCKET
+            # SASA UNGANIKA
+            print(f"🔌 Connecting socket...")
+
             self.sio.connect(
                 SERVER_URL,
-                wait_timeout=30,
+                wait_timeout=60,
                 transports=["polling", "websocket"]
             )
 
-            import time
-            time.sleep(1)
+            time.sleep(2)
 
             if self.sio.connected:
 
-                print("✅ Socket connected!")
+                print("✅ Connected!")
 
                 self.sio.emit(
                     "join",
@@ -141,14 +151,16 @@ class SocketWorker(QObject):
             else:
 
                 self.error_signal.emit(
-                    "Could not connect to server."
+                    "Server ilianza lakini socket haikusubiri.\nJaribu tena."
                 )
 
         except Exception as e:
 
-            print(f"Connection error: {e}")
+            print(f"❌ Error: {e}")
 
-            self.error_signal.emit(str(e))
+            self.error_signal.emit(
+                f"Imeshindwa kuunganika.\nHakikisha internet ipo na ujaribu tena.\n\n{str(e)}"
+            )
 
     def send_message(self, username, message):
 

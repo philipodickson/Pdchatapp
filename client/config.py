@@ -4,5 +4,6 @@
 
 # type: ignore
 
-# CLOUD SERVER URL
 SERVER_URL = "https://pdchatapp.onrender.com"
+
+CONNECTION_TIMEOUT = 60
